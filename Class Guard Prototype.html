@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ClassGuard Lite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f9;--card:#fff;--tx:#1b2b34;--mu:#5f7480;--bd:#dce6eb;--pri:#0b6bb5;--grn:#12805c;--yel:#f5c518;--yt:#6b5300;--red:#d32f2f;--gry:#8a979e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a20;--card:#17262e;--tx:#e6eef2;--mu:#93a8b3;--bd:#27404c;--yt:#ffe082}}
+:root[data-theme="dark"]{--bg:#0f1a20;--card:#17262e;--tx:#e6eef2;--mu:#93a8b3;--bd:#27404c;--yt:#ffe082}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(90deg,var(--pri),var(--grn));color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}header small{opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--bd)}
+nav a{white-space:nowrap;padding:7px 11px;border-radius:18px;color:var(--tx);text-decoration:none;font-size:14px;border:1px solid var(--bd)}
+nav a.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat b{font-size:30px;display:block}.stat span{color:var(--mu)}
+h2{margin:4px 0 12px;font-size:20px}h3{margin:0 0 8px;font-size:16px}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.pending{background:var(--yel);color:#3d3000}.approved{background:var(--red);color:#fff}.dismissed{background:var(--gry);color:#fff}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:rgba(11,107,181,.08)}
+button,.btn{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--pri);color:#fff}
+button.g{background:var(--grn)}button.r{background:var(--red)}button.d{background:var(--gry)}button.o{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:3px 6px 3px 10px;margin:3px;font-size:13px}
+.tag button{padding:0 7px;background:none;color:var(--red);font-size:16px}
+.tag.ok{border-color:var(--grn)}
+.banner{padding:10px 14px;border-radius:10px;margin-bottom:12px;background:#fff3cd;color:#5c4700;border:1px solid #f0d36b}
+.banner.on{background:#e3f6ee;color:#0b5a40;border-color:#9bd6bd}
+.mu{color:var(--mu)}.login{max-width:380px;margin:8vh auto}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px}.kv div:nth-child(odd){color:var(--mu)}
+textarea#csv{width:100%;height:140px;font:12px monospace}
+</style></head><body>
+<div id="app"></div>
+<script>
+const T=(h,m)=>{const d=new Date();d.setHours(h,m,0,0);return d};
+const fmt=d=>new Date(d).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+const names="Aarav Sharma,Aditi Verma,Aditya Nair,Ananya Iyer,Arjun Mehta,Diya Kapoor,Ishaan Gupta,Kavya Reddy,Krish Patel,Meera Joshi,Naman Singh,Nisha Pillar,Om Deshmukh,Pooja Rao,Priya Menon,Rahul Yadav,Riya Kulkarni,Rohan Das,Saanvi Bhat,Sahil Khan,Samar Malhotra,Sanya Chopra,Shreya Banerjee,Siddharth Jain,Simran Kaur,Tanvi Shah,Tara Nambiar,Utkarsh Tiwari,Vaani Sethi,Varun Agarwal,Vihaan Chawla,Yash Thakur,Zoya Ansari,Devansh Pawar,Ishita Mishra,Kabir Saxena,Lakshya Bose,Mihir Kadam,Neha Fernandes,Parth Naik".split(',');
+const roster=names.map((n,i)=>({id:"10A"+String(i+1).padStart(2,'0'),name:n}));
+const SESSION={cls:"Class 10-A",subject:"Physics",start:T(9,0),end:T(9,45)};
+const S={user:null,route:'home',sel:null,lock:true,emerg:null,
+ sites:"freefire.com,playstation.com,xbox.com,steampowered.com,epicgames.com,roblox.com,minecraft.net,poki.com,crazygames.com,coolmathgames.com,miniclip.com,discord.com,twitch.tv,youtube.com/gaming".split(','),
+ blk:"Free Fire,PUBG / BGMI,Valorant,GTA V,Minecraft Launcher,Roblox Player,Steam,Epic Games Launcher,BlueStacks,WhatsApp Desktop,Discord,Telegram".split(','),
+ allow:"Google Chrome,Microsoft Edge,VS Code,Python IDLE,MS Word,MS Excel,LibreOffice,Scratch,Zoom / Google Meet".split(','),
+ audit:[],alerts:[]};
+let nid=1;
+function add(a){S.alerts.push({id:nid++,status:'Pending',notes:[],...a})}
+[[1,"Late Entry",9,12],[5,"Late Entry",9,8],[12,"Late Entry",9,20],[8,"Mid-Class Exit",9,25],[22,"Mid-Class Exit",9,31],[30,"Possible Bunk",9,0,"Exit without return"],[17,"Possible Bunk",9,0,"No entry recorded"],[36,"Possible Bunk",9,0,"No entry recorded"]]
+ .forEach(([i,t,h,m,x])=>add({mod:'door',sid:roster[i].id,name:roster[i].name,place:SESSION.cls,time:T(h,m),type:t,src:"Door Camera",detail:x||(t=="Late Entry"?"Entered "+(m)+" min after start (bell 09:00)":"Left class at "+fmt(T(h,m))+" via front door")}));
+const labEv=[["Free Fire","site","freefire.com"],["Roblox Player","app"],["poki.com","site"],["BlueStacks","app"],["youtube.com/gaming","site"],["Discord","app"],["crazygames.com","site"],["Steam","app"],["PUBG / BGMI","app"],["twitch.tv","site"],["Minecraft Launcher","app"],["WhatsApp Desktop","app"],["roblox.com","site"],["Valorant","app"]];
+labEv.forEach((e,i)=>{const nm=roster[(i*3)%40].name;add({mod:'lab',name:nm,pc:"PC-"+String(i%12+1).padStart(2,'0'),place:"Computer Lab 1",time:T(10,5+i*3),target:e[0],type:e[1]=="site"?"Online Game":"Offline Game",src:"Lab Agent",detail:(e[1]=="site"?"Website":"Application")+" blocked by protected lab agent"})});
+S.alerts[1].status="Approved";S.alerts[3].status="Dismissed";S.alerts[9].status="Approved";S.alerts[15].status="Dismissed";
+const now=()=>new Date();
+function log(what){S.audit.unshift({who:S.user.name+" ("+S.user.role+")",what,at:now()})}
+const $=s=>document.querySelector(s);
+const pill=s=>`<span class="badge ${s.toLowerCase()}">${s}</span>`;
+const pend=()=>S.alerts.filter(a=>a.status=='Pending');
+function go(r,id){S.route=r;S.sel=id||null;render();window.scrollTo(0,0)}
+function act(id,st){const a=S.alerts.find(x=>x.id==id);a.status=st;a.by=S.user.name;a.decided=now();render()}
+function note(id){const t=$('#nt').value.trim();if(!t)return;S.alerts.find(x=>x.id==id).notes.push({by:S.user.name,t,at:now()});render()}
+function alertTable(list){return `<div class="tbl"><table><tr><th>Time</th><th>${list[0]&&list[0].mod=='lab'?'PC / Student':'Student'}</th><th>${list[0]&&list[0].mod=='lab'?'Blocked item':'Class'}</th><th>Type</th><th>Status</th></tr>`+
+ list.map(a=>`<tr class="click" onclick="go('detail',${a.id})"><td>${fmt(a.time)}</td><td>${a.mod=='lab'?a.pc+' · ':''}${a.name}</td><td>${a.mod=='lab'?'<b>'+a.target+'</b>':a.place}</td><td>${a.type}</td><td>${pill(a.status)}</td></tr>`).join('')+`</table></div>`||''}
+const V={
+home(){const d=S.alerts.filter(a=>a.mod=='door'),l=S.alerts.filter(a=>a.mod=='lab');
+ return `<h2>Home</h2><div class="grid"><div class="card stat"><b style="color:#b58900">${pend().length}</b><span>Pending alerts</span></div><div class="card stat"><b>${d.length}</b><span>Today's bunking / late alerts</span></div><div class="card stat"><b>${l.length}</b><span>Today's lab block attempts</span></div><div class="card stat"><b style="color:var(--red)">${S.alerts.filter(a=>a.status=='Approved').length}</b><span>Red flags</span></div></div>
+ <div class="card"><h3>Needs your review</h3>${pend().length?alertTable(pend().slice(0,8)):'<p class="mu">All caught up.</p>'}</div>
+ <div class="banner ${S.lock&&!S.emerg?'on':''}">Lab gaming lock: <b>${S.emerg?'TEMPORARILY UNBLOCKED':S.lock?'ON':'OFF'}</b> · Alerts are suggestions only. Nothing becomes a red flag until a teacher approves it.</div>`},
+door(){const late=S.alerts.filter(a=>a.type=='Late Entry').length;
+ return `<h2>Door / Bunking Alerts</h2><p class="mu">${SESSION.cls} · ${SESSION.subject} · ${fmt(SESSION.start)}–${fmt(SESSION.end)} · ${roster.length} students on roll · ${roster.length-S.alerts.filter(a=>a.mod=='door'&&a.type=='Possible Bunk'&&a.detail=='No entry recorded').length} entries recorded</p>
+ <div class="card">${alertTable(S.alerts.filter(a=>a.mod=='door'))}</div>
+ <div class="card"><h3>Simulate door camera event</h3><div class="row"><select id="sd">${roster.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select><select id="st"><option>Late Entry</option><option>Mid-Class Exit</option><option>Possible Bunk</option></select><button onclick="simDoor()">Add event</button></div></div>`},
+lab(){return `<h2>Lab Game Alerts</h2><div class="card">${alertTable(S.alerts.filter(a=>a.mod=='lab'))}</div>`},
+detail(){const a=S.alerts.find(x=>x.id==S.sel);if(!a)return '';
+ return `<p><a href="#" onclick="go('${a.mod=='lab'?'lab':'door'}');return false">← Back</a></p><div class="card"><h2>Alert #${a.id} ${pill(a.status)}</h2><div class="kv">
+ <div>Student</div><div>${a.name}${a.sid?' ('+a.sid+')':''}</div>${a.mod=='lab'?`<div>PC</div><div>${a.pc}</div><div>Blocked ${a.type=='Online Game'?'website':'app'}</div><div><b>${a.target}</b></div>`:''}
+ <div>${a.mod=='lab'?'Lab':'Classroom'}</div><div>${a.place}</div><div>Time</div><div>${fmt(a.time)}</div><div>Type</div><div>${a.type}</div><div>Source</div><div>${a.src}</div><div>Details</div><div>${a.detail}</div>${a.by?`<div>Decided by</div><div>${a.by} at ${fmt(a.decided||a.time)}</div>`:''}</div>
+ <div class="row" style="margin-top:14px"><button class="r" onclick="act(${a.id},'Approved')">Approve (red flag)</button><button class="d" onclick="act(${a.id},'Dismissed')">Dismiss</button></div></div>
+ <div class="card"><h3>Private notes</h3>${a.notes.map(n=>`<p><b>${n.by}</b> <span class="mu">${fmt(n.at)}</span><br>${n.t}</p>`).join('')||'<p class="mu">No notes yet.</p>'}<div class="row"><input id="nt" placeholder="Add note (status stays unchanged)" style="flex:1"><button class="o" onclick="note(${a.id})">Note only</button></div></div>`},
+flags(){const f=S.alerts.filter(a=>a.status=='Approved');return `<h2>Red Flags</h2><p class="mu">Only teacher-approved alerts appear here.</p><div class="card">${f.length?alertTable(f):'<p class="mu">No red flags.</p>'}</div>`},
+control(){const ad=S.user.role=='Admin';
+ const tags=(k,cls)=>S[k].map((x,i)=>`<span class="tag ${cls||''}">${x}${ad?`<button title="Remove" onclick="rm('${k}',${i})">×</button>`:''}</span>`).join('');
+ const addr=(k,l)=>ad?`<div class="row" style="margin-top:8px"><input id="in_${k}" placeholder="Add ${l}"><button class="g" onclick="addI('${k}','${l}')">Add</button></div>`:'';
+ return `<h2>Lab Control Panel</h2><div class="banner ${S.lock&&!S.emerg?'on':''}">Gaming lock is <b>${S.emerg?'TEMPORARILY UNBLOCKED until '+fmt(S.emerg):S.lock?'ON':'OFF'}</b> on all lab PCs. ${ad?'':'(Only Admin can change lists or switch the lock off.)'}</div>
+ <div class="card row"><button ${ad?'':'disabled'} class="${S.lock?'r':'g'}" onclick="togLock()">${S.lock?'Turn lock OFF':'Turn lock ON'}</button>
+ ${S.emerg?`<button class="o" onclick="endEm()">End emergency unblock</button>`:`<select id="em"><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option></select><button class="o" onclick="startEm()">Emergency unblock</button>`}</div>
+ <div class="card"><h3>Website blacklist</h3>${tags('sites')}${addr('sites','website')}</div>
+ <div class="card"><h3>Application blacklist</h3>${tags('blk')}${addr('blk','app')}</div>
+ <div class="card"><h3>Application whitelist</h3>${tags('allow','ok')}${addr('allow','allowed app')}</div>
+ <div class="card"><h3>Simulate blocked attempt on a lab PC</h3><p class="mu">Students cannot stop the agent without admin permission.</p><button onclick="simLab()">Simulate attempt</button></div>`},
+audit(){return `<h2>Audit Log</h2><div class="card tbl"><table><tr><th>Who</th><th>What changed</th><th>When</th></tr>${S.audit.map(a=>`<tr><td>${a.who}</td><td>${a.what}</td><td>${a.at.toLocaleString()}</td></tr>`).join('')||'<tr><td colspan=3 class="mu">No changes yet. Edit a setting in Lab Control.</td></tr>'}</table></div>`},
+reports(){const c=s=>S.alerts.filter(a=>a.status==s).length;
+ return `<h2>Reports</h2><div class="card"><h3>Session summary — ${SESSION.cls}, ${SESSION.subject}</h3><div class="kv"><div>Total alerts</div><div>${S.alerts.length}</div><div>Door alerts</div><div>${S.alerts.filter(a=>a.mod=='door').length}</div><div>Lab alerts</div><div>${S.alerts.filter(a=>a.mod=='lab').length}</div><div>Pending</div><div>${c('Pending')}</div><div>Approved</div><div>${c('Approved')}</div><div>Dismissed</div><div>${c('Dismissed')}</div></div>
+ <div class="row" style="margin:12px 0"><button onclick="dl()">Download CSV (opens in Excel)</button></div><p class="mu">If the download is blocked in your browser, copy from here:</p><textarea id="csv" readonly>${csv()}</textarea></div>`},
+readme(){return `<h2>About &amp; README</h2><div class="card"><h3>Lab gaming lock flow</h3><p>A simulated agent on each lab PC checks every site/app against the blacklist and whitelist. A block creates a <b>Pending</b> alert (PC, student, lab, time, site/app, Online/Offline Game). Only Admin can switch the lock off or edit lists; every change lands in the Audit Log. Emergency unblock is timed and logged.</p><h3>Bunking / late detection flow</h3><p>Door camera events are compared with the timetable: Late Entry, Mid-Class Exit, Exit without return and Expected-but-no-entry become Possible Bunk alerts. No face recognition, emotion or attention scoring.</p><h3>Teacher approval flow</h3><p>Pending → teacher opens alert → <b>Approve</b> (red flag) or <b>Dismiss</b>, or adds a private note. No automatic punishment.</p><h3>Demo data</h3><p>Sites: ${S.sites.join(', ')}.<br>Blocked apps: ${S.blk.join(', ')}.<br>Allowed: ${S.allow.join(', ')}.<br>Class: 40 students, 1 session; Lab: 12 PCs.</p><h3>How to run</h3><p>Open this single HTML file in any browser. Demo logins: teacher / teacher123, admin / admin123. Data resets on reload.</p><h3>Later phases</h3><p>Real agent + DB backend (FastAPI/SQLite), real door camera and timetable import, per-student history, SMS/WhatsApp to parents (opt-in), multi-lab and multi-class, SSO.</p></div>`}};
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';return ["ID,Module,Student,PC/Class,Item/Type,Category,Time,Status,Notes",...S.alerts.map(a=>[a.id,a.mod,a.name,a.pc||a.place,a.target||a.detail,a.type,fmt(a.time),a.status,a.notes.map(n=>n.t).join(' | ')].map(q).join(','))].join('\n')}
+function dl(){try{const b=new Blob([csv()],{type:'text/csv'}),u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='classguard-report.csv';l.click()}catch(e){}}
+function rm(k,i){const x=S[k].splice(i,1)[0];log("Removed '"+x+"' from "+({sites:'website blacklist',blk:'app blacklist',allow:'app whitelist'})[k]);render()}
+function addI(k,l){const v=$('#in_'+k).value.trim();if(!v)return;S[k].push(v);log("Added '"+v+"' to "+({sites:'website blacklist',blk:'app blacklist',allow:'app whitelist'})[k]);render()}
+function togLock(){S.lock=!S.lock;log("Gaming lock turned "+(S.lock?'ON':'OFF'));render()}
+function startEm(){const m=+$('#em').value;S.emerg=new Date(Date.now()+m*60000);log("Emergency unblock started for "+m+" min");render()}
+function endEm(){S.emerg=null;log("Emergency unblock ended");render()}
+function simLab(){if(!S.lock||S.emerg){alert("Lock is off or in emergency unblock — attempt would be allowed and not logged.");return}
+ const t=S.sites.concat(S.blk),it=t[Math.floor(Math.random()*t.length)],site=S.sites.includes(it),r=roster[Math.floor(Math.random()*40)];
+ add({mod:'lab',name:r.name,pc:"PC-"+String(1+Math.floor(Math.random()*12)).padStart(2,'0'),place:"Computer Lab 1",time:now(),target:it,type:site?"Online Game":"Offline Game",src:"Lab Agent",detail:(site?"Website":"Application")+" blocked by protected lab agent"});go('lab')}
+function simDoor(){const r=roster.find(x=>x.id==$('#sd').value),t=$('#st').value;add({mod:'door',sid:r.id,name:r.name,place:SESSION.cls,time:now(),type:t,src:"Door Camera",detail:"Simulated "+t.toLowerCase()+" event"});render()}
+function login(){const u=$('#u').value.trim().toLowerCase(),p=$('#p').value;
+ const ok={teacher:['teacher123','Teacher','Mrs. Kulkarni'],admin:['admin123','Admin','Mr. Rao (Admin)']}[u];
+ if(!ok||ok[0]!=p){$('#err').textContent='Wrong username or password';return}
+ S.user={role:ok[1],name:ok[2]};render()}
+function render(){const A=$('#app');
+ if(!S.user){A.innerHTML=`<header><h1>🛡️ ClassGuard Lite</h1></header><main><div class="card login"><h2>Sign in</h2><p class="mu">Teacher or Admin. Demo: teacher / teacher123 · admin / admin123</p><div class="row" style="flex-direction:column;align-items:stretch"><input id="u" placeholder="Username" autocapitalize="off"><input id="p" type="password" placeholder="Password" onkeydown="if(event.key=='Enter')login()"><button onclick="login()">Sign in</button><div id="err" style="color:var(--red)"></div></div></div></main>`;return}
+ const nav=[['home','Home'],['door','Door / Bunking'],['lab','Lab Alerts'],['flags','Red Flags'],['control','Lab Control'],['audit','Audit Log'],['reports','Reports'],['readme','README']];
+ A.innerHTML=`<header><h1>🛡️ ClassGuard Lite</h1><small>${S.user.name} · ${S.user.role} · ${pend().length} pending</small><button class="o" style="color:#fff;border-color:#fff" onclick="S.user=null;render()">Log out</button></header>
+ <nav>${nav.map(n=>`<a href="#" class="${(S.route==n[0]||(S.route=='detail'&&n[0]==(S.alerts.find(x=>x.id==S.sel)||{}).mod+''))?'on':''}" onclick="go('${n[0]}');return false">${n[1]}</a>`).join('')}</nav><main>${V[S.route]()}</main>`}
+render();
+</script></body></html>
